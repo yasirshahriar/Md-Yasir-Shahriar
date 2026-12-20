@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netis Parental Control Manager</title>
+    <!-- Google Fonts: Hind Siliguri for crisp Bengali typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#EEF2FF',
+                            100: '#E0E7FF',
+                            500: '#6366F1',
+                            600: '#4F46E5',
+                            700: '#4338CA',
+                            900: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            font-family: 'Hind Siliguri', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        /* Toggle Switch Animation */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #10B981;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #10B981;
+        }
+        /* Fade in animation for tabs */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-white z-30">
+        <div class="p-6 flex items-center gap-3 border-b border-slate-800">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-tight tracking-tight">Netis Guard</h1>
+                <p class="text-xs text-slate-400">Parental Control</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+            <!-- Populated by JS -->
+        </nav>
+
+        <div class="p-4 border-t border-slate-800">
+            <div class="bg-slate-800/80 rounded-xl p-3.5 text-xs text-slate-300 space-y-1.5">
+                <div class="flex items-center gap-2 text-indigo-400 font-semibold">
+                    <i data-lucide="router" class="w-4 h-4"></i>
+                    <span>Netis রাউটার প্যানেল</span>
+                </div>
+                <p class="text-slate-400 leading-relaxed">অ্যাডমিন প্যানেল: <code class="text-slate-200 bg-slate-700/80 px-1.5 py-0.5 rounded">netis.cc</code> অথবা <code class="text-slate-200 bg-slate-700/80 px-1.5 py-0.5 rounded">192.168.1.1</code></p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-sm">
+                <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base text-slate-900 leading-none">Netis Guard</h1>
+                <p class="text-[11px] text-slate-500 mt-0.5">Parental Control ম্যানেজার</p>
+            </div>
+        </div>
+        <div id="mobile-mode-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <!-- Dynamic Badge -->
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 lg:pl-64 pb-24 lg:pb-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 lg:pt-8">
+
+            <!-- Desktop Header Row -->
+            <div class="hidden lg:flex items-center justify-between mb-6">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold text-slate-900">ড্যাশবোর্ড</h2>
+                    <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">আপনার Netis রাউটারের প্যারেন্টাল কন্ট্রোল স্ট্যাটাস এক নজরে দেখুন</p>
+                </div>
+                <div id="desktop-mode-badge" class="px-3.5 py-1.5 rounded-full text-sm font-semibold flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
+                    <!-- Dynamic Badge -->
+                </div>
+            </div>
+
+            <!-- Dynamic Tab Container -->
+            <div id="app-content" class="animate-fade-in">
+                <!-- Rendered by JavaScript -->
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Mobile Sticky Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 px-2 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        <div class="grid grid-cols-5 gap-1 py-1.5" id="mobile-nav">
+            <!-- Populated by JS -->
+        </div>
+    </nav>
+
+    <!-- Modal Container (Add Device / Add Schedule) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div id="modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto transform transition-all">
+            <!-- Modal content rendered dynamically -->
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // --- Default Sample Data (Bengali + Realistic Technical Terms) ---
+        const DEFAULT_DATA = {
+            currentMode: 'normal', // 'normal' | 'exam' | 'night'
+            devices: [
+                { id: 'd1', name: 'রাহিমের ফোন', type: 'phone', mac: 'A4:5E:60:11:22:33', group: 'Kids', allowed: true },
+                { id: 'd2', name: 'পড়াশোনার ট্যাব', type: 'tablet', mac: 'B8:27:EB:44:55:66', group: 'Kids', allowed: true },
+                { id: 'd3', name: 'টিভি বক্স (লিভিং রুম)', type: 'tv', mac: 'C0:56:27:77:88:99', group: 'Family', allowed: true },
+                { id: 'd4', name: 'বাবার ল্যাপটপ', type: 'laptop', mac: 'D4:3D:7E:AA:BB:CC', group: 'Family', allowed: true },
+                { id: 'd5', name: 'অতিথির ফোন', type: 'phone', mac: 'E8:9F:80:DD:EE:FF', group: 'Guest', allowed: false }
+            ],
+            schedules: [
+                { id: 's1', title: 'পড়াশোনার সময় (ব্লক)', target: 'Kids', start: '19:00', end: '21:30', days: ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ'], active: true },
+                { id: 's2', title: 'ঘুমের সময় (Night Block)', target: 'Kids', start: '22:30', end: '06:00', days: ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র'], active: true },
+                { id: 's3', title: 'শুক্রবার ফ্রি টাইম', target: 'Kids', start: '15:00', end: '18:00', days: ['শুক্র'], active: false }
+            ],
+            domains: [
+                { id: 'u1', domain: 'tiktok.com', category: 'সোশ্যাল মিডিয়া', active: true },
+                { id: 'u2', domain: 'facebook.com', category: 'সোশ্যাল মিডিয়া', active: true },
+                { id: 'u3', domain: 'freefire', category: 'গেমিং', active: true },
+                { id: 'u4', domain: 'pubgmobile.com', category: 'গেমিং', active: true },
+                { id: 'u5', domain: 'youtube.com', category: 'ভিডিও', active: false }
+            ],
+            checklist: {
+                step1: false,
+                step2: false,
+                step3: false,
+                step4: false
+            }
+        };
+
+        const STORAGE_KEY = 'netis_parental_control_v1';
+        let state = loadState();
+        let activeTab = 'dashboard';
+        let domainFilter = 'সব';
+
+        const TABS = [
+            { id: 'dashboard', label: 'ড্যাশবোর্ড', short: 'হোম', icon: 'layout-dashboard', subtitle: 'আপনার Netis রাউটারের প্যারেন্টাল কন্ট্রোল স্ট্যাটাস এক নজরে দেখুন' },
+            { id: 'devices', label: 'ডিভাইস লিস্ট', short: 'ডিভাইস', icon: 'smartphone', subtitle: 'সংযুক্ত ডিভাইস ও MAC Address পরিচালনা করুন' },
+            { id: 'schedules', label: 'টাইম শিডিউল', short: 'শিডিউল', icon: 'clock', subtitle: 'পড়াশোনা ও ঘুমের সময় অনুযায়ী ইন্টারনেট Access Control সেট করুন' },
+            { id: 'domains', label: 'ওয়েবসাইট ব্লক', short: 'ব্লক লিস্ট', icon: 'shield-ban', subtitle: 'URL / Domain Filtering এর জন্য ব্লকড সাইটের তালিকা' },
+            { id: 'export', label: 'Netis এক্সপোর্ট ও গাইড', short: 'এক্সপোর্ট', icon: 'file-text', subtitle: 'Netis রাউটারে (192.168.1.1 / netis.cc) বসানোর জন্য রেডিমেড কনফিগারেশন' }
+        ];
+
+        const MODE_INFO = {
+            normal: { label: 'নরমাল মোড', eng: 'Normal Mode', color: 'emerald', desc: 'সব সাধারণ শিডিউল ও রুলস স্বাভাবিকভাবে চালু আছে।' },
+            exam: { label: 'এক্সাম মোড', eng: 'Exam Mode', color: 'amber', desc: 'গেমিং ও সোশ্যাল মিডিয়া ব্লক করা হয়েছে এবং বিনোদন ডিভাইস পজড আছে।' },
+            night: { label: 'নাইট মোড', eng: 'Night Mode', color: 'rose', desc: 'বাচ্চাদের/শিক্ষার্থীদের সব ডিভাইসে ইন্টারনেট সাময়িকভাবে বন্ধ রাখা হয়েছে।' }
+        };
+
+        const ALL_DAYS = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র'];
+        const QUICK_DOMAINS = [
+            { domain: 'instagram.com', category: 'সোশ্যাল মিডিয়া' },
+            { domain: 'roblox.com', category: 'গেমিং' },
+            { domain: 'netflix.com', category: 'ভিডিও' },
+            { domain: 'discord.com', category: 'সোশ্যাল মিডিয়া' }
+        ];
+
+        // --- State Management ---
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        // --- Toast Notifications ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                info: 'bg-indigo-600 text-white border-indigo-400',
+                warning: 'bg-amber-600 text-white border-amber-400',
+                danger: 'bg-rose-600 text-white border-rose-400'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                info: 'info',
+                warning: 'alert-triangle',
+                danger: 'ban'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 text-sm font-medium transform transition-all duration-300 translate-y-[-10px] opacity-0 ${colors[type] || colors.success}`;
+            toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // --- Copy Utility (iframe safe) ---
+        function copyText(text, label = 'তথ্য') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} কপি করা হয়েছে!`, 'success');
+            } catch (err) {
+                showToast('কপি করা সম্ভব হয়নি', 'danger');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // --- Helper Functions ---
+        function formatTime12(time24) {
+            if (!time24) return '';
+            const [h, m] = time24.split(':').map(Number);
+            const period = h >= 12 ? 'PM' : 'AM';
+            const hour12 = h % 12 || 12;
+            return `${String(hour12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+        }
+
+        function getDeviceIcon(type) {
+            switch (type) {
+                case 'phone': return 'smartphone';
+                case 'tablet': return 'tablet';
+                case 'laptop': return 'laptop';
+                case 'tv': return 'tv';
+                default: return 'cpu';
+            }
+        }
+
+        function getModeBadgeHTML() {
+            const m = MODE_INFO[state.currentMode];
+            const classes = {
+                emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                amber: 'bg-amber-50 text-amber-700 border-amber-200',
+                rose: 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+            const dotClasses = {
+                emerald: 'bg-emerald-500',
+                amber: 'bg-amber-500',
+                rose: 'bg-rose-500'
+            };
+            return `
+                <span class="w-2 h-2 rounded-full ${dotClasses[m.color]} animate-pulse"></span>
+                <span>${m.label}</span>
+            `;
+        }
+
+        // --- Navigation Rendering ---
+        function renderNav() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+
+            desktopNav.innerHTML = TABS.map(tab => {
+                const isActive = activeTab === tab.id;
+                return `
+                    <button onclick="switchTab('${tab.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                        isActive
+                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    }">
+                        <i data-lucide="${tab.icon}" class="w-5 h-5"></i>
+                        <span>${tab.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            mobileNav.innerHTML = TABS.map(tab => {
+                const isActive = activeTab === tab.id;
+                return `
+                    <button onclick="switchTab('${tab.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-all ${
+                        isActive ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-800'
+                    }">
+                        <div class="p-1 rounded-lg ${isActive ? 'bg-indigo-50' : ''}">
+                            <i data-lucide="${tab.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-medium mt-0.5 leading-none">${tab.short}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Update Mode Badges
+            const badgeHtml = getModeBadgeHTML();
+            const mBadge = document.getElementById('mobile-mode-badge');
+            const dBadge = document.getElementById('desktop-mode-badge');
+            const m = MODE_INFO[state.currentMode];
+            const colorMap = {
+                emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                amber: 'bg-amber-50 text-amber-700 border-amber-200',
+                rose: 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+            mBadge.className = `px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 border ${colorMap[m.color]}`;
+            dBadge.className = `px-3.5 py-1.5 rounded-full text-sm font-semibold flex items-center gap-2 border shadow-sm ${colorMap[m.color]}`;
+            mBadge.innerHTML = badgeHtml;
+            dBadge.innerHTML = badgeHtml;
+
+            // Update Desktop Title
+            const currentTabObj = TABS.find(t => t.id === activeTab);
+            if (currentTabObj) {
+                document.getElementById('page-title').textContent = currentTabObj.label;
+                document.getElementById('page-subtitle').textContent = currentTabObj.subtitle;
+            }
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Quick Preset Mode Action ---
+        function setMode(mode) {
+            state.currentMode = mode;
+            if (mode === 'exam') {
+                // Block gaming & social domains, pause Kids TV/phone optionally
+                state.domains.forEach(d => {
+                    if (d.category === 'গেমিং' || d.category === 'সোশ্যাল মিডিয়া') d.active = true;
+                });
+                state.devices.forEach(dev => {
+                    if (dev.type === 'tv') dev.allowed = false;
+                });
+                showToast('এক্সাম মোড চালু হয়েছে! গেমিং ও সোশ্যাল মিডিয়া ব্লকড।', 'warning');
+            } else if (mode === 'night') {
+                state.devices.forEach(dev => {
+                    if (dev.group === 'Kids') dev.allowed = false;
+                });
+                showToast('নাইট মোড চালু হয়েছে! Kids ডিভাইসগুলো বন্ধ করা হয়েছে।', 'danger');
+            } else {
+                state.devices.forEach(dev => {
+                    if (dev.group === 'Kids' || dev.type === 'tv') dev.allowed = true;
+                });
+                showToast('নরমাল মোড চালু হয়েছে! সাধারণ নিয়ম সক্রিয়।', 'success');
+            }
+            saveState();
+            renderApp();
+        }
+
+        // --- View Renderers ---
+        function renderDashboard() {
+            const totalDevices = state.devices.length;
+            const blockedDomains = state.domains.filter(d => d.active).length;
+            const activeSchedules = state.schedules.filter(s => s.active).length;
+            const modeObj = MODE_INFO[state.currentMode];
+
+            return `
+                <div class="space-y-6">
+                    <!-- Quick Status Note -->
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 flex items-start gap-3">
+                        <div class="p-2 bg-indigo-100 text-indigo-600 rounded-xl shrink-0">
+                            <i data-lucide="info" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-sm text-indigo-900">
+                            <p class="font-semibold">ব্রাউজার-ভিত্তিক Netis কনফিগারেশন ম্যানেজার</p>
+                            <p class="text-indigo-700/90 mt-0.5 text-xs sm:text-sm leading-relaxed">
+                                এই অ্যাপে আপনার ডিভাইসের MAC Address, টাইম শিডিউল ও ব্লকড ডোমেইন সাজিয়ে রাখুন। পরে <strong>এক্সপোর্ট</strong> ট্যাব থেকে এক ক্লিকে কপি করে <code class="bg-white/70 px-1.5 py-0.5 rounded font-mono text-xs">192.168.1.1</code> অথবা <code class="bg-white/70 px-1.5 py-0.5 rounded font-mono text-xs">netis.cc</code> প্যানেলে বসিয়ে নিন।
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs sm:text-sm font-medium text-slate-500">মোট ডিভাইস</span>
+                                <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600"><i data-lucide="smartphone" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">${totalDevices}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">${state.devices.filter(d => d.allowed).length}টি সচল আছে</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs sm:text-sm font-medium text-slate-500">ব্লকড ওয়েবসাইট</span>
+                                <span class="p-2 rounded-xl bg-rose-50 text-rose-600"><i data-lucide="shield-ban" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">${blockedDomains}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">মোট ${state.domains.length}টির মধ্যে সক্রিয়</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs sm:text-sm font-medium text-slate-500">সক্রিয় শিডিউল</span>
+                                <span class="p-2 rounded-xl bg-amber-50 text-amber-600"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">${activeSchedules}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">Access Control রুলস</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs sm:text-sm font-medium text-slate-500">বর্তমান মোড</span>
+                                <span class="p-2 rounded-xl ${modeObj.color === 'emerald' ? 'bg-emerald-50 text-emerald-600' : modeObj.color === 'amber' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}">
+                                    <i data-lucide="zap" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <p class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">${modeObj.label}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">${modeObj.eng}</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Preset Modes -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900">কুইক প্রিসেট মোড (Quick Preset Modes)</h3>
+                                <p class="text-xs sm:text-sm text-slate-500">এক ক্লিকে পুরো বাসার ইন্টারনেট নীতিমালা পরিবর্তন করুন</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                            <!-- Normal Mode -->
+                            <button onclick="setMode('normal')" class="text-left p-4 rounded-2xl border-2 transition-all ${
+                                state.currentMode === 'normal'
+                                    ? 'border-emerald-500 bg-emerald-50/60 shadow-sm'
+                                    : 'border-slate-200 hover:border-emerald-300 bg-white'
+                            }">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="p-2 rounded-xl bg-emerald-100 text-emerald-700"><i data-lucide="sun" class="w-5 h-5"></i></div>
+                                    ${state.currentMode === 'normal' ? '<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">চালু আছে</span>' : ''}
+                                </div>
+                                <h4 class="font-bold text-slate-900">নরমাল মোড (Normal)</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">সব সাধারণ শিডিউল ও ডিভাইস স্বাভাবিকভাবে সক্রিয় থাকবে।</p>
+                            </button>
+
+                            <!-- Exam Mode -->
+                            <button onclick="setMode('exam')" class="text-left p-4 rounded-2xl border-2 transition-all ${
+                                state.currentMode === 'exam'
+                                    ? 'border-amber-500 bg-amber-50/60 shadow-sm'
+                                    : 'border-slate-200 hover:border-amber-300 bg-white'
+                            }">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="p-2 rounded-xl bg-amber-100 text-amber-700"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+                                    ${state.currentMode === 'exam' ? '<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-600 text-white">চালু আছে</span>' : ''}
+                                </div>
+                                <h4 class="font-bold text-slate-900">এক্সাম মোড (Exam)</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">গেমিং ও সোশ্যাল মিডিয়া ব্লক এবং টিভি/বিনোদন ডিভাইস পজড থাকবে।</p>
+                            </button>
+
+                            <!-- Night Mode -->
+                            <button onclick="setMode('night')" class="text-left p-4 rounded-2xl border-2 transition-all ${
+                                state.currentMode === 'night'
+                                    ? 'border-rose-500 bg-rose-50/60 shadow-sm'
+                                    : 'border-slate-200 hover:border-rose-300 bg-white'
+                            }">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="p-2 rounded-xl bg-rose-100 text-rose-700"><i data-lucide="moon" class="w-5 h-5"></i></div>
+                                    ${state.currentMode === 'night' ? '<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">চালু আছে</span>' : ''}
+                                </div>
+                                <h4 class="font-bold text-slate-900">নাইট মোড (Night)</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">ঘুমের সময় Kids গ্রুপের সব ডিভাইসে ইন্টারনেট বন্ধ থাকবে।</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Device Status Preview -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-slate-900">ডিভাইস অ্যাক্সেস সংক্ষেপ</h3>
+                            <button onclick="switchTab('devices')" class="text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                                সব দেখুন <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="divide-y divide-slate-100">
+                            ${state.devices.slice(0, 4).map(dev => `
+                                <div class="py-3 flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="p-2 rounded-xl ${dev.allowed ? 'bg-slate-100 text-slate-700' : 'bg-rose-50 text-rose-600'}">
+                                            <i data-lucide="${getDeviceIcon(dev.type)}" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-sm text-slate-900 truncate">${dev.name}</p>
+                                            <p class="text-xs text-slate-500 font-mono">${dev.mac}</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="toggleDevice('${dev.id}')" class="px-3 py-1 rounded-full text-xs font-semibold transition-all shrink-0 ${
+                                        dev.allowed
+                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                                            : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
+                                    }">
+                                        ${dev.allowed ? 'অনুমোদিত' : 'ব্লকড'}
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDevices() {
+            return `
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-sm text-slate-600">মোট <strong class="text-slate-900">${state.devices.length}টি</strong> ডিভাইস ম্যানেজ করা হচ্ছে</p>
+                        <button onclick="openAddDeviceModal()" class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            নতুন ডিভাইস যোগ করুন
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                        ${state.devices.map(dev => `
+                            <div class="bg-white rounded-2xl border ${dev.allowed ? 'border-slate-200/80' : 'border-rose-200 bg-rose-50/20'} p-4 shadow-sm flex flex-col justify-between gap-4">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="p-3 rounded-2xl ${dev.allowed ? 'bg-indigo-50 text-indigo-600' : 'bg-rose-100 text-rose-600'}">
+                                            <i data-lucide="${getDeviceIcon(dev.type)}" class="w-6 h-6"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h4 class="font-bold text-slate-900 truncate">${dev.name}</h4>
+                                            <div class="flex items-center gap-2 mt-1">
+                                                <span class="text-xs px-2 py-0.5 rounded-md font-medium ${
+                                                    dev.group === 'Kids' ? 'bg-amber-100 text-amber-800' :
+                                                    dev.group === 'Guest' ? 'bg-slate-100 text-slate-700' : 'bg-indigo-100 text-indigo-800'
+                                                }">${dev.group}</span>
+                                                <span class="text-xs font-semibold ${dev.allowed ? 'text-emerald-600' : 'text-rose-600'}">
+                                                    ${dev.allowed ? '● সচল (Allowed)' : '● ব্লকড (Blocked)'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Live Toggle Switch -->
+                                    <button onclick="toggleDevice('${dev.id}')" aria-label="Toggle Internet" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${dev.allowed ? 'bg-emerald-500' : 'bg-rose-400'}">
+                                        <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${dev.allowed ? 'translate-x-5' : 'translate-x-0'}"></span>
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                                        <span class="font-medium">MAC:</span>
+                                        <code class="font-mono font-semibold text-slate-800">${dev.mac}</code>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="copyText('${dev.mac}', 'MAC Address')" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="কপি করুন">
+                                            <i data-lucide="copy" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="deleteDevice('${dev.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="মুছে ফেলুন">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSchedules() {
+            return `
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-sm text-slate-600">সক্রিয় শিডিউল: <strong class="text-slate-900">${state.schedules.filter(s => s.active).length}টি</strong></p>
+                        <button onclick="openAddScheduleModal()" class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            নতুন শিডিউল যোগ করুন
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${state.schedules.map(sch => `
+                            <div class="bg-white rounded-2xl border ${sch.active ? 'border-slate-200/80' : 'border-slate-200 opacity-75'} p-4 sm:p-5 shadow-sm">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="space-y-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h4 class="font-bold text-slate-900 text-base">${sch.title}</h4>
+                                            <span class="text-xs px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold">${sch.target}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 text-sm text-slate-600 font-medium">
+                                            <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+                                            <span>${formatTime12(sch.start)} — ${formatTime12(sch.end)}</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="toggleSchedule('${sch.id}')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${sch.active ? 'bg-emerald-500' : 'bg-slate-300'}">
+                                            <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${sch.active ? 'translate-x-5' : 'translate-x-0'}"></span>
+                                        </button>
+                                        <button onclick="deleteSchedule('${sch.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-1.5 mt-4">
+                                    ${ALL_DAYS.map(day => {
+                                        const isOn = sch.days.includes(day);
+                                        return `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                                            isOn ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-400'
+                                        }">${day}</span>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDomains() {
+            const categories = ['সব', 'সোশ্যাল মিডিয়া', 'গেমিং', 'ভিডিও', 'অন্যান্য'];
+            const filtered = domainFilter === 'সব'
+                ? state.domains
+                : state.domains.filter(d => d.category === domainFilter);
+
+            return `
+                <div class="space-y-5">
+                    <!-- Quick Add Domain Form -->
+                    <form onsubmit="handleAddDomain(event)" class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+                        <label class="text-sm font-bold text-slate-800 block">নতুন ওয়েবসাইট বা কিওয়ার্ড ব্লক করুন (URL Filtering)</label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="new-domain-input" required placeholder="যেমন: tiktok.com বা roblox" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                            <select id="new-domain-category" class="px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white">
+                                <option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option>
+                                <option value="গেমিং">গেমিং</option>
+                                <option value="ভিডিও">ভিডিও</option>
+                                <option value="অন্যান্য">অন্যান্য</option>
+                            </select>
+                            <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5 shrink-0">
+                                <i data-lucide="ban" class="w-4 h-4"></i> ব্লক করুন
+                            </button>
+                        </div>
+
+                        <!-- Quick Add Chips -->
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <span class="text-xs text-slate-500 font-medium">দ্রুত যোগ করুন:</span>
+                            ${QUICK_DOMAINS.map(q => `
+                                <button type="button" onclick="quickAddDomain('${q.domain}', '${q.category}')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 font-medium transition-colors">
+                                    + ${q.domain}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </form>
+
+                    <!-- Filter Pills -->
+                    <div class="flex gap-2 overflow-x-auto pb-1">
+                        ${categories.map(cat => `
+                            <button onclick="setDomainFilter('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+                                domainFilter === cat
+                                    ? 'bg-slate-900 text-white shadow-sm'
+                                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                            }">${cat}</button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Domain List -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
+                        ${filtered.length === 0 ? `<div class="p-8 text-center text-slate-500 text-sm">এই ক্যাটাগরিতে কোনো ডোমেইন নেই।</div>` : ''}
+                        ${filtered.map(d => `
+                            <div class="p-4 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="p-2 rounded-xl ${d.active ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-400'}">
+                                        <i data-lucide="globe" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="font-mono font-semibold text-sm text-slate-900 truncate ${d.active ? '' : 'line-through text-slate-400'}">${d.domain}</p>
+                                        <span class="text-xs text-slate-500">${d.category}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button onclick="toggleDomain('${d.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
+                                        d.active
+                                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                                    }">
+                                        ${d.active ? 'ব্লকড' : 'পজড'}
+                                    </button>
+                                    <button onclick="deleteDomain('${d.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderExport() {
+            const macText = state.devices
+                .map(d => `${d.name} (${d.group}) - ${d.mac} [${d.allowed ? 'Allow' : 'Block'}]`)
+                .join('\n');
+
+            const scheduleText = state.schedules
+                .filter(s => s.active)
+                .map(s => `${s.title} | গ্রুপ: ${s.target} | সময়: ${formatTime12(s.start)} - ${formatTime12(s.end)} | দিন: ${s.days.join(', ')}`)
+                .join('\n');
+
+            const domainText = state.domains
+                .filter(d => d.active)
+                .map(d => d.domain)
+                .join('\n');
+
+            const steps = [
+                { key: 'step1', title: 'রাউটার অ্যাডমিন প্যানেলে লগইন করুন', desc: 'ব্রাউজারে 192.168.1.1 অথবা netis.cc লিখে প্রবেশ করুন।' },
+                { key: 'step2', title: 'Advanced → Access Control / MAC Filtering এ যান', desc: 'নিচের কপি করা MAC Address তালিকা অনুযায়ী ডিভাইসগুলো যোগ করুন।' },
+                { key: 'step3', title: 'টাইম শিডিউল (Schedule) সেট করুন', desc: 'পড়াশোনা ও ঘুমের সময় অনুযায়ী Start/End Time এবং দিন নির্বাচন করুন।' },
+                { key: 'step4', title: 'Domain Filtering চালু করে Save করুন', desc: 'নিচের ব্লকড ডোমেইন লিস্ট বসিয়ে Save / Apply বাটনে ক্লিক করুন।' }
+            ];
+
+            return `
+                <div class="space-y-5">
+                    <!-- Interactive Setup Checklist -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                        <h3 class="font-bold text-slate-900 text-base mb-1">Netis রাউটার সেটআপ চেকলিস্ট</h3>
+                        <p class="text-xs text-slate-500 mb-4">রাউটারে সেটিংস বসানোর সাথে সাথে টিক চিহ্ন দিয়ে ট্র্যাক করুন</p>
+                        <div class="space-y-3">
+                            ${steps.map(st => `
+                                <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                                    state.checklist[st.key] ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200/70 hover:bg-slate-100/70'
+                                }">
+                                    <input type="checkbox" onchange="toggleChecklist('${st.key}')" ${state.checklist[st.key] ? 'checked' : ''} class="mt-1 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                    <div>
+                                        <p class="text-sm font-semibold ${state.checklist[st.key] ? 'text-emerald-900 line-through' : 'text-slate-900'}">${st.title}</p>
+                                        <p class="text-xs text-slate-600 mt-0.5">${st.desc}</p>
+                                    </div>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Copy-ready Sections -->
+                    <div class="grid grid-cols-1 gap-4">
+                        <!-- MAC List -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-sm text-slate-900">১. MAC Address তালিকা</h4>
+                                <button onclick="copyText(document.getElementById('export-mac').value, 'MAC তালিকা')" class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> কপি করুন
+                                </button>
+                            </div>
+                            <textarea id="export-mac" readonly rows="4" class="w-full bg-slate-900 text-emerald-300 font-mono text-xs p-3 rounded-xl focus:outline-none">${macText || 'কোনো ডিভাইস নেই'}</textarea>
+                        </div>
+
+                        <!-- Schedule Rules -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-sm text-slate-900">২. সক্রিয় টাইম শিডিউল রুলস</h4>
+                                <button onclick="copyText(document.getElementById('export-sch').value, 'শিডিউল রুলস')" class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> কপি করুন
+                                </button>
+                            </div>
+                            <textarea id="export-sch" readonly rows="3" class="w-full bg-slate-900 text-amber-300 font-mono text-xs p-3 rounded-xl focus:outline-none">${scheduleText || 'কোনো সক্রিয় শিডিউল নেই'}</textarea>
+                        </div>
+
+                        <!-- Domain List -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-sm text-slate-900">৩. ব্লকড ডোমেইন লিস্ট (Domain Filtering)</h4>
+                                <button onclick="copyText(document.getElementById('export-dom').value, 'ডোমেইন লিস্ট')" class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> কপি করুন
+                                </button>
+                            </div>
+                            <textarea id="export-dom" readonly rows="4" class="w-full bg-slate-900 text-rose-300 font-mono text-xs p-3 rounded-xl focus:outline-none">${domainText || 'কোনো ব্লকড ডোমেইন নেই'}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Reset Demo Data -->
+                    <div class="flex justify-end pt-2">
+                        <button onclick="resetDemoData()" class="text-xs sm:text-sm text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-4 py-2 rounded-xl font-semibold flex items-center gap-1.5 border border-rose-200 transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> ডেমো ডাটা রিসেট করুন
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Interactive Actions ---
+        function toggleDevice(id) {
+            const dev = state.devices.find(d => d.id === id);
+            if (!dev) return;
+            dev.allowed = !dev.allowed;
+            saveState();
+            renderApp();
+            showToast(`${dev.name} এখন ${dev.allowed ? 'অনুমোদিত' : 'ব্লকড'}`, dev.allowed ? 'success' : 'danger');
+        }
+
+        function deleteDevice(id) {
+            state.devices = state.devices.filter(d => d.id !== id);
+            saveState();
+            renderApp();
+            showToast('ডিভাইস মুছে ফেলা হয়েছে', 'info');
+        }
+
+        function toggleSchedule(id) {
+            const sch = state.schedules.find(s => s.id === id);
+            if (!sch) return;
+            sch.active = !sch.active;
+            saveState();
+            renderApp();
+            showToast(`${sch.title} ${sch.active ? 'চালু' : 'বন্ধ'} করা হয়েছে`, 'info');
+        }
+
+        function deleteSchedule(id) {
+            state.schedules = state.schedules.filter(s => s.id !== id);
+            saveState();
+            renderApp();
+            showToast('শিডিউল মুছে ফেলা হয়েছে', 'info');
+        }
+
+        function handleAddDomain(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-domain-input');
+            const cat = document.getElementById('new-domain-category').value;
+            const domain = input.value.trim().toLowerCase();
+            if (!domain) return;
+            state.domains.unshift({
+                id: 'u' + Date.now(),
+                domain,
+                category: cat,
+                active: true
+            });
+            saveState();
+            renderApp();
+            showToast(`${domain} ব্লক লিস্টে যোগ হয়েছে`, 'success');
+        }
+
+        function quickAddDomain(domain, category) {
+            if (state.domains.some(d => d.domain === domain)) {
+                showToast(`${domain} ইতিমধ্যে তালিকায় আছে`, 'warning');
+                return;
+            }
+            state.domains.unshift({ id: 'u' + Date.now(), domain, category, active: true });
+            saveState();
+            renderApp();
+            showToast(`${domain} যোগ করা হয়েছে!`, 'success');
+        }
+
+        function setDomainFilter(cat) {
+            domainFilter = cat;
+            renderApp();
+        }
+
+        function toggleDomain(id) {
+            const d = state.domains.find(x => x.id === id);
+            if (!d) return;
+            d.active = !d.active;
+            saveState();
+            renderApp();
+        }
+
+        function deleteDomain(id) {
+            state.domains = state.domains.filter(x => x.id !== id);
+            saveState();
+            renderApp();
+            showToast('ডোমেইন মুছে ফেলা হয়েছে', 'info');
+        }
+
+        function toggleChecklist(key) {
+            state.checklist[key] = !state.checklist[key];
+            saveState();
+            renderApp();
+        }
+
+        function resetDemoData() {
+            state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveState();
+            renderApp();
+            showToast('সব ডাটা ডিফল্ট অবস্থায় রিসেট হয়েছে', 'info');
+        }
+
+        // --- Modals ---
+        function openModal(html) {
+            const overlay = document.getElementById('modal-overlay');
+            document.getElementById('modal-box').innerHTML = html;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        function openAddDeviceModal() {
+            openModal(`
+                <div class="p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">নতুন ডিভাইস যোগ করুন</h3>
+                        <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="submitNewDevice(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">ডিভাইসের নাম</label>
+                            <input type="text" id="dev-name" required placeholder="যেমন: তানভীরের ফোন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">ডিভাইসের ধরন</label>
+                                <select id="dev-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                                    <option value="phone">Phone</option>
+                                    <option value="tablet">Tablet</option>
+                                    <option value="laptop">Laptop</option>
+                                    <option value="tv">TV Box</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">গ্রুপ</label>
+                                <select id="dev-group" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                                    <option value="Kids">Kids</option>
+                                    <option value="Family">Family</option>
+                                    <option value="Guest">Guest</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">MAC Address</label>
+                            <input type="text" id="dev-mac" required placeholder="AA:BB:CC:11:22:33" pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm uppercase focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <p class="text-[11px] text-slate-500 mt-1">ফরম্যাট: AA:BB:CC:11:22:33 (রাউটারের DHCP লিস্ট থেকে পাবেন)</p>
+                        </div>
+                        <div class="flex gap-2.5 pt-2">
+                            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">বাতিল</button>
+                            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-sm">সংরক্ষণ করুন</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function submitNewDevice(e) {
+            e.preventDefault();
+            const name = document.getElementById('dev-name').value.trim();
+            const type = document.getElementById('dev-type').value;
+            const group = document.getElementById('dev-group').value;
+            const mac = document.getElementById('dev-mac').value.trim().toUpperCase().replace(/-/g, ':');
+
+            state.devices.unshift({
+                id: 'd' + Date.now(),
+                name, type, group, mac, allowed: true
+            });
+            saveState();
+            closeModal();
+            renderApp();
+            showToast(`${name} সফলভাবে যোগ করা হয়েছে!`, 'success');
+        }
+
+        function openAddScheduleModal() {
+            openModal(`
+                <div class="p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">নতুন শিডিউল যোগ করুন</h3>
+                        <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="submitNewSchedule(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">শিডিউলের নাম</label>
+                            <input type="text" id="sch-title" required placeholder="যেমন: দুপুরের বিশ্রাম" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">টার্গেট গ্রুপ</label>
+                            <select id="sch-target" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                                <option value="Kids">Kids</option>
+                                <option value="Guest">Guest</option>
+                                <option value="Family">Family</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">শুরুর সময়</label>
+                                <input type="time" id="sch-start" required value="14:00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">শেষের সময়</label>
+                                <input type="time" id="sch-end" required value="16:00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">সপ্তাহের দিনগুলো নির্বাচন করুন</label>
+                            <div class="flex flex-wrap gap-2">
+                                ${ALL_DAYS.map(day => `
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" name="sch-days" value="${day}" checked class="peer sr-only">
+                                        <span class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-500 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition-all inline-block">${day}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="flex gap-2.5 pt-2">
+                            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">বাতিল</button>
+                            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-sm">সংরক্ষণ করুন</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function submitNewSchedule(e) {
+            e.preventDefault();
+            const title = document.getElementById('sch-title').value.trim();
+            const target = document.getElementById('sch-target').value;
+            const start = document.getElementById('sch-start').value;
+            const end = document.getElementById('sch-end').value;
+            const days = Array.from(document.querySelectorAll('input[name="sch-days"]:checked')).map(cb => cb.value);
+
+            if (days.length === 0) {
+                showToast('অন্তত একটি দিন নির্বাচন করুন', 'warning');
+                return;
+            }
+
+            state.schedules.unshift({
+                id: 's' + Date.now(),
+                title, target, start, end, days, active: true
+            });
+            saveState();
+            closeModal();
+            renderApp();
+            showToast('নতুন শিডিউল সংরক্ষণ করা হয়েছে!', 'success');
+        }
+
+        // --- Main Render Loop ---
+        function renderApp() {
+            renderNav();
+            const container = document.getElementById('app-content');
+            switch (activeTab) {
+                case 'dashboard': container.innerHTML = renderDashboard(); break;
+                case 'devices': container.innerHTML = renderDevices(); break;
+                case 'schedules': container.innerHTML = renderSchedules(); break;
+                case 'domains': container.innerHTML = renderDomains(); break;
+                case 'export': container.innerHTML = renderExport(); break;
+            }
+            lucide.createIcons();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-overlay') closeModal();
+        });
+
+        // Boot App
+        window.onload = () => {
+            renderApp();
+        };
+    </script>
+</body>
+</html>
